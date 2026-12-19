@@ -14,16 +14,23 @@ jobs:
     name: Python tests & lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
 
       - name: Install dependencies
         run: |
-          pip install poetry
+          python -m pip install poetry==2.5.3 poetry-plugin-export==1.10.2 pip-audit==2.10.1
           poetry install --with dev
+
+      - name: Audit locked dependencies
+        run: |
+          poetry export --all-groups -o "$RUNNER_TEMP/requirements.txt"
+          pip-audit --strict --disable-pip --no-deps -r "$RUNNER_TEMP/requirements.txt"
 
       - name: Lint (black)
         run: poetry run black --check .
@@ -42,15 +49,19 @@ jobs:
       matrix:
         node: ["22.22.2", "24.15.0", "26.12.0"]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ matrix.node }}
           cache: npm
 
       - name: Install dependencies
         run: npm ci
+
+      - run: npm audit --audit-level=moderate
 
       - name: Run tests
         run: npm run lint && npm run test:coverage
@@ -66,7 +77,7 @@ jobs:
 
       - name: Save browser failure evidence
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: browser-failures-node-${{ matrix.node }}
           path: test-results/
@@ -79,9 +90,11 @@ jobs:
       run:
         working-directory: infra
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: hashicorp/setup-terraform@v4
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
           terraform_version: "~1.5"
 
