@@ -70,7 +70,8 @@ jobs:
         run: npm run build
 
       - name: Install browser
-        run: npx playwright install --with-deps chromium
+        timeout-minutes: 7
+        run: bash scripts/install-playwright.sh install --with-deps chromium
 
       - name: Browser regression tests
         run: npm run test:browser
